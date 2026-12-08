@@ -1,4 +1,4 @@
-"""Sebastian — a stand-in assistant. FastAPI backend.. FastAPI backend.
+"""Sebastian — a stand-in assistant (FastAPI backend).
 
 Proxies chat to OpenRouter (free models) with a local Ollama fallback.
 The OpenRouter key lives server-side only, in a mode-600 .env file.
