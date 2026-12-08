@@ -58,6 +58,10 @@
   .msg.seb { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
   .msg.seb .who { color: var(--orange); font-weight: 700; font-size: .8rem; display: block; margin-bottom: 3px; }
   .msg.typing { color: var(--muted); font-style: italic; }
+  .speak-btn { background: none; border: 1px solid var(--border); color: var(--orange); border-radius: 8px; padding: 2px 8px; font-size: .8rem; margin-top: 6px; cursor: pointer; }
+  .speak-btn:hover { border-color: var(--orange); }
+  .speak-btn.speaking { background: var(--orange); color: #1a0d02; }
+  #avatarImg { cursor: pointer; }
   #composer { display: flex; gap: 8px; margin-top: 12px; }
   #input {
     flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
@@ -78,7 +82,7 @@
 </head>
 <body>
 <header>
-  <img class="avatar" src="/static/avatar.png" alt="Sebastian, the Miami Hurricanes ibis">
+  <img class="avatar" id="avatarImg" src="/static/sebastian-animated.gif" alt="Sebastian, the Miami Hurricanes ibis" title="Tap to watch Sebastian wave" onerror="this.onerror=null;this.src='/static/avatar.png';">
   <div>
     <h1>Sebastian <span>— Holding the Fort</span></h1>
     <p class="sub">your stand-in assistant &middot; orange and green until Muse is back &middot; Go Canes</p>
@@ -88,6 +92,15 @@
 <main>
   <div class="note">
     <b>Chat only.</b> Sebastian can't run VPS commands, check Gmail, send messages or emails, manage the calendar, or access any account — those jobs wait for your main assistant. He can answer from what your main assistant already knows and help think things through.
+  </div>
+  <div id="waveBox" style="display:none; margin-bottom:14px;">
+    <video id="waveVideo" src="/static/sebastian-animated.mp4" poster="/static/avatar.png"
+           controls loop playsinline style="width:100%; max-width:420px; border-radius:12px; border:1px solid var(--border); display:block; margin:0 auto;"></video>
+    <p style="text-align:center; color:var(--muted); font-size:.8rem; margin:6px 0 0;">Sebastian waving &amp; bobbing — tap the avatar or the button again to hide.</p>
+  </div>
+  <div style="display:flex; gap:8px; margin-bottom:14px; flex-wrap:wrap;">
+    <button id="waveBtn" style="background:var(--panel2); color:var(--orange); border:1px solid var(--border);">&#9654; Watch Sebastian wave</button>
+    <span style="align-self:center; color:var(--muted); font-size:.82rem;">Speak buttons read a reply aloud with your device's built-in voices (Web Speech API, free) — one-way read-aloud, not Sebastian's voice and not a live call. No auto-play.</span>
   </div>
   <div id="chat"></div>
   <div id="composer">
@@ -125,6 +138,13 @@ function addMsg(role, text) {
     who.textContent = 'Sebastian';
     div.appendChild(who);
     div.appendChild(document.createTextNode(text));
+    const speak = document.createElement('button');
+    speak.className = 'speak-btn';
+    speak.textContent = '\uD83D\uDD0A Speak';
+    speak.title = 'Read this reply aloud (your device voices, one-way)';
+    speak.addEventListener('click', () => speakText(text, speak));
+    div.appendChild(document.createElement('br'));
+    div.appendChild(speak);
   } else {
     div.textContent = text;
   }
@@ -134,6 +154,34 @@ function addMsg(role, text) {
 }
 
 addMsg('seb', "Hey — Sebastian here, holding the fort in orange and green while your main assistant is out. Ask me anything from what I already know. Go Canes!");
+
+let currentUtterance = null;
+function speakText(text, btn) {
+  if (!('speechSynthesis' in window)) { btn.textContent = 'Speech not supported here'; return; }
+  if (window.speechSynthesis.speaking) {
+    window.speechSynthesis.cancel();
+    document.querySelectorAll('.speak-btn.speaking').forEach(b => { b.classList.remove('speaking'); b.textContent = '\uD83D\uDD0A Speak'; });
+    if (currentUtterance && currentUtterance.text === text) { currentUtterance = null; return; }
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  currentUtterance = u;
+  btn.classList.add('speaking');
+  btn.textContent = '\u23F8 Stop';
+  u.onend = u.onerror = () => { btn.classList.remove('speaking'); btn.textContent = '\uD83D\uDD0A Speak'; currentUtterance = null; };
+  window.speechSynthesis.speak(u);
+}
+
+document.getElementById('waveBtn').addEventListener('click', () => {
+  const box = document.getElementById('waveBox');
+  const vid = document.getElementById('waveVideo');
+  const showing = box.style.display !== 'none';
+  box.style.display = showing ? 'none' : 'block';
+  if (showing) { vid.pause(); }
+  else { vid.play().catch(() => {}); }
+});
+document.getElementById('avatarImg').addEventListener('click', () => {
+  document.getElementById('waveBtn').click();
+});
 
 async function refreshStatus() {
   try {

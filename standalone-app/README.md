@@ -3,8 +3,9 @@
 A small, self-hosted chat app: a FastAPI backend proxies chat to
 [OpenRouter](https://openrouter.ai/) free models, with a local
 [Ollama](https://ollama.com/) model as fallback. Dark Miami Hurricanes theme
-(dark green `#005030`, orange `#F47321`), a chat box, and an optional sound
-button. Free-tier only, no paid services, no public exposure by default.
+(dark green `#005030`, orange `#F47321`), a chat box, an optional sound
+button, an animated ibis avatar, and per-reply speak buttons. Free-tier only,
+no paid services, no public exposure by default.
 
 Sebastian is a **chat-only stand-in assistant**: he answers from what the main
 assistant already knows. He cannot run server commands, check email, send
@@ -77,9 +78,24 @@ standalone-app/
 ├── .env.example              # Placeholder env (copy to .env, never commit the real one)
 ├── README.md                 # This file
 └── static/
-    ├── index.html            # Chat UI (Hurricanes theme, sound button)
-    ├── avatar.png            # Sebastian the ibis avatar
+    ├── index.html            # Chat UI (Hurricanes theme, sound + speak buttons)
+    ├── avatar.png            # Sebastian the ibis avatar (static fallback)
+    ├── sebastian-animated.gif # Animated avatar (bob loop; falls back to avatar.png)
+    ├── sebastian-animated.mp4 # 10s waving/bobbing clip (plays on tap)
     └── sounds/               # Optional Canes sound clips (MP3)
+
+## Animated avatar & speak buttons
+
+- The header avatar is the animated GIF (`sebastian-animated.gif`, 8-frame
+  bob loop). If it fails to load, the static `avatar.png` is used instead.
+- **Watch Sebastian wave**: tap the avatar (or the button under it) to show
+  and play the 10-second `sebastian-animated.mp4` clip. This animation lives
+  only in this standalone app — it is not live inside LibreChat.
+- **Speak**: every Sebastian reply has a 🔊 Speak button that reads the reply
+  aloud with the browser's built-in speech (Web Speech API, free, no key).
+  It is one-way read-aloud using the device's generic voices — NOT a
+  Sebastian voice and NOT a live two-way voice call. No auto-play by default;
+  tap again to stop.
 ```
 
 ## Privacy: what is NOT in this repo
