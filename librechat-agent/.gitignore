@@ -1,0 +1,13 @@
+# Secrets and private files — never commit these
+.env
+.env.*
+*.env
+*secret*
+*token*
+*credentials*
+*.pem
+*.key
+kb-*.md
+*-instructions.txt
+instructions.txt
+agent-patch.json
