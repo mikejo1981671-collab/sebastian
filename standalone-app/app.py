@@ -17,12 +17,22 @@ from pydantic import BaseModel
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
 
-# Personal knowledge is injected at runtime: put your own prompt in
-# system_prompt.txt (git-ignored). The repo ships only a generic example.
-_PROMPT_FILE = BASE_DIR / "system_prompt.txt"
-if not _PROMPT_FILE.exists():
-    _PROMPT_FILE = BASE_DIR / "system_prompt.example.txt"
-SYSTEM_PROMPT = _PROMPT_FILE.read_text(encoding="utf-8")
+def _load_prompt(name, example):
+    # Personal knowledge is injected at runtime: put your own prompt in
+    # system_prompt.txt (git-ignored). The repo ships only generic examples.
+    p = BASE_DIR / name
+    if not p.exists():
+        p = BASE_DIR / example
+    return p.read_text(encoding="utf-8")
+
+
+SYSTEM_PROMPT = _load_prompt("system_prompt.txt", "system_prompt.example.txt")
+# Short prompt for the Ollama fallback: the local 3B model on 2 CPU cores
+# processes ~9 prompt tokens/sec, so the full prompt would take ~5 minutes
+# just to read. The short prompt keeps the fallback usable.
+FALLBACK_PROMPT = _load_prompt(
+    "system_prompt_short.txt", "system_prompt_short.example.txt"
+)
 
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free")
 OPENROUTER_BASE_URL = os.environ.get(
@@ -79,11 +89,11 @@ async def call_ollama(messages: list[dict]) -> str:
     url = OLLAMA_URL.rstrip("/") + "/api/chat"
     payload = {
         "model": OLLAMA_MODEL,
-        "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + messages,
+        "messages": [{"role": "system", "content": FALLBACK_PROMPT}] + messages,
         "stream": False,
-        "options": {"temperature": 0.7, "num_ctx": 8192},
+        "options": {"temperature": 0.7, "num_ctx": 4096, "num_predict": 128},
     }
-    async with httpx.AsyncClient(timeout=180.0) as client:
+    async with httpx.AsyncClient(timeout=300.0) as client:
         resp = await client.post(url, json=payload)
         resp.raise_for_status()
         data = resp.json()

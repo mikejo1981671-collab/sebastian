@@ -1,3 +1,4 @@
 .env
 system_prompt.txt
+system_prompt_short.txt
 __pycache__/

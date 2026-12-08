@@ -22,6 +22,9 @@ cp .env.example .env
 #    example in place and Sebastian will run on the generic persona.
 cp system_prompt.example.txt system_prompt.txt
 #    edit system_prompt.txt
+#    The Ollama fallback uses a SHORT prompt (the local 3B model is slow):
+cp system_prompt_short.example.txt system_prompt_short.txt
+#    edit system_prompt_short.txt (same facts, condensed)
 
 # 3. Build and run (binds to localhost only — put it behind WireGuard/Tailscale
 #    or a reverse proxy; never expose it directly to the internet).
@@ -70,6 +73,7 @@ standalone-app/
 ├── app.py                    # FastAPI backend (OpenRouter + Ollama fallback)
 ├── Dockerfile                # python:3.12-slim, uvicorn
 ├── system_prompt.example.txt # Generic persona — copy to system_prompt.txt and personalize
+├── system_prompt_short.example.txt # Short persona for the Ollama fallback — copy to system_prompt_short.txt
 ├── .env.example              # Placeholder env (copy to .env, never commit the real one)
 ├── README.md                 # This file
 └── static/
