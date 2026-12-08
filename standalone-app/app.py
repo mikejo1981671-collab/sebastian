@@ -93,7 +93,7 @@ async def call_ollama(messages: list[dict]) -> str:
         "stream": False,
         "options": {"temperature": 0.7, "num_ctx": 4096, "num_predict": 128},
     }
-    async with httpx.AsyncClient(timeout=300.0) as client:
+    async with httpx.AsyncClient(timeout=420.0) as client:
         resp = await client.post(url, json=payload)
         resp.raise_for_status()
         data = resp.json()
