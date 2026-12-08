@@ -1,0 +1,50 @@
+# MEMORY.md - Private knowledge base (EXAMPLE — do not commit your real one)
+
+This is a TEMPLATE. Copy it to `MEMORY.md`, replace every placeholder with
+your own facts, and keep the real file on your own machine only. It is injected
+into the agent at runtime and must never be committed to a public repo.
+
+Keep it small enough to fit comfortably in the model's context window
+alongside the prompt and conversation (a few thousand words at most). No
+secrets here — never put passwords, API keys, tokens, or private keys in this
+file; point to where they are stored instead.
+
+## Servers
+
+- **Main server**: `<user>@<your-server-ip>`, `<hostname>`, `<CPU/RAM/disk>`.
+- **Second server**: `<user>@<your-second-server-ip>`, `<hostname>`.
+- **Private network**: e.g. WireGuard peers and addresses (yours, not anyone else's).
+
+## Key services (all private-network-only unless marked public)
+
+- Your chat app: `<url>` — notes.
+- Your file/photos app: `<url>` — notes.
+- Your home automation: `<url>` — notes.
+- Your backups: where they live, what is complete, what is pending.
+
+## AI models (free tier only)
+
+- OpenRouter: baseURL https://openrouter.ai/api/v1. Free models change over
+  time — verify against OpenRouter's live `/models` API before listing any.
+  Known-free examples (Dec 2026): `openrouter/free` (auto-router),
+  `google/gemma-4-31b-it:free`, `nvidia/nemotron-3.5-lightning:free`.
+- Ollama (local fallback): your small local model on your server.
+- Do NOT use paid models — anything needing a paid API key is out of scope.
+
+## Current state / open items
+
+- `<Project or task>`: status, what is waiting, who it waits on.
+- `<A decision you made>`: what you decided and when, so Sebastian remembers.
+- `<A hold>`: something explicitly paused — Sebastian must not nudge it forward.
+
+## People
+
+- `<Name>` — who they are to you, how they help, contact in your own records
+  (never put private contact details in a shared copy of this file).
+
+## Key facts for quick answers
+
+- Home: `<your address — private, runtime-only>`.
+- Phone: `<your phone model>`.
+- Email: `<your email — private, runtime-only>`.
+- Other facts you ask about often.
