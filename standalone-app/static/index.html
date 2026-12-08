@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sebastian — Holding the Fort</title>
+<style>
+  :root {
+    --green: #005030;
+    --green-dark: #003d25;
+    --green-mid: #0a6b44;
+    --orange: #F47321;
+    --orange-light: #ff8c42;
+    --bg: #06231a;
+    --panel: #0a2e22;
+    --panel2: #0d3a2b;
+    --text: #f2f7f4;
+    --muted: #9db8ab;
+    --border: #1d5c43;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, var(--bg) 0%, #04170f 100%);
+    color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  header {
+    width: 100%; max-width: 760px; padding: 18px 16px 10px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  header img.avatar {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 3px solid var(--orange);
+    box-shadow: 0 0 0 3px var(--green), 0 0 18px rgba(244,115,33,.45);
+    background: var(--green-dark); object-fit: cover; flex: none;
+  }
+  header h1 { margin: 0; font-size: 1.6rem; letter-spacing: .5px; }
+  header h1 span { color: var(--orange); }
+  header p.sub { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+  .u-bar { height: 6px; width: 100%; max-width: 760px; display: flex; }
+  .u-bar div { flex: 1; }
+  .u-bar .g { background: var(--green-mid); }
+  .u-bar .o { background: var(--orange); }
+  main { width: 100%; max-width: 760px; padding: 12px 16px 24px; flex: 1; display: flex; flex-direction: column; }
+  .note {
+    background: var(--panel); border: 1px solid var(--border); border-left: 4px solid var(--orange);
+    border-radius: 10px; padding: 10px 14px; font-size: .9rem; color: var(--muted); margin-bottom: 14px;
+  }
+  .note b { color: var(--text); }
+  #chat {
+    flex: 1; min-height: 300px; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg { max-width: 85%; padding: 10px 13px; border-radius: 12px; line-height: 1.45; white-space: pre-wrap; word-wrap: break-word; }
+  .msg.user { align-self: flex-end; background: var(--orange); color: #1a0d02; border-bottom-right-radius: 4px; }
+  .msg.seb { align-self: flex-start; background: var(--panel2); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+  .msg.seb .who { color: var(--orange); font-weight: 700; font-size: .8rem; display: block; margin-bottom: 3px; }
+  .msg.typing { color: var(--muted); font-style: italic; }
+  #composer { display: flex; gap: 8px; margin-top: 12px; }
+  #input {
+    flex: 1; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); font-size: 1rem; outline: none;
+  }
+  #input:focus { border-color: var(--orange); }
+  button {
+    padding: 0 18px; border-radius: 10px; border: none; cursor: pointer;
+    background: var(--orange); color: #1a0d02; font-weight: 700; font-size: 1rem;
+  }
+  button:hover { background: var(--orange-light); }
+  button:disabled { opacity: .5; cursor: default; }
+  #soundBtn { background: var(--panel2); color: var(--orange); border: 1px solid var(--border); padding: 0 12px; font-size: 1.2rem; }
+  footer { width: 100%; max-width: 760px; padding: 0 16px 18px; color: var(--muted); font-size: .8rem; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  #status { color: var(--muted); }
+  #status .ok { color: #4ade80; }
+</style>
+</head>
+<body>
+<header>
+  <img class="avatar" src="/static/avatar.png" alt="Sebastian, the Miami Hurricanes ibis">
+  <div>
+    <h1>Sebastian <span>— Holding the Fort</span></h1>
+    <p class="sub">your stand-in assistant &middot; orange and green until Muse is back &middot; Go Canes</p>
+  </div>
+</header>
+<div class="u-bar"><div class="g"></div><div class="o"></div><div class="g"></div><div class="o"></div><div class="g"></div></div>
+<main>
+  <div class="note">
+    <b>Chat only.</b> Sebastian can't run VPS commands, check Gmail, send messages or emails, manage the calendar, or access any account — those jobs wait for your main assistant. He can answer from what your main assistant already knows and help think things through.
+  </div>
+  <div id="chat"></div>
+  <div id="composer">
+    <button id="soundBtn" title="Play a Canes sound" aria-label="Play a sound">&#128266;</button>
+    <input id="input" type="text" placeholder="Ask Sebastian…" autocomplete="off" maxlength="2000">
+    <button id="sendBtn">Send</button>
+  </div>
+</main>
+<footer>
+  <span id="status">Checking status…</span>
+  <span>WireGuard-only &middot; free models only</span>
+</footer>
+<audio id="player" preload="none"></audio>
+<script>
+const chatEl = document.getElementById('chat');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('sendBtn');
+const statusEl = document.getElementById('status');
+const player = document.getElementById('player');
+const sounds = ['sebastian-greeting.mp3','go-canes.mp3','lets-go-canes.mp3','hail-orange-green.mp3','all-about-the-u.mp3','sebastian-standin.mp3'];
+let history = [];
+
+document.getElementById('soundBtn').addEventListener('click', () => {
+  const pick = sounds[Math.floor(Math.random() * sounds.length)];
+  player.src = '/static/sounds/' + pick;
+  player.play().catch(() => {});
+});
+
+function addMsg(role, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'seb');
+  if (role !== 'user') {
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = 'Sebastian';
+    div.appendChild(who);
+    div.appendChild(document.createTextNode(text));
+  } else {
+    div.textContent = text;
+  }
+  chatEl.appendChild(div);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return div;
+}
+
+addMsg('seb', "Hey — Sebastian here, holding the fort in orange and green while your main assistant is out. Ask me anything from what I already know. Go Canes!");
+
+async function refreshStatus() {
+  try {
+    const r = await fetch('/api/status');
+    const s = await r.json();
+    statusEl.innerHTML = 'Backend: <span class="ok">up</span> &middot; Ollama: ' + (s.ollama === 'ok' ? '<span class="ok">ok</span>' : s.ollama) + ' &middot; OpenRouter: ' + (s.openrouter_configured ? 'configured' : 'not configured');
+  } catch (e) {
+    statusEl.textContent = 'Backend: unreachable';
+  }
+}
+refreshStatus();
+
+async function send() {
+  const text = inputEl.value.trim();
+  if (!text) return;
+  inputEl.value = '';
+  sendBtn.disabled = true;
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  const typing = addMsg('seb', '');
+  typing.classList.add('typing');
+  typing.textContent = 'Sebastian is thinking…';
+  try {
+    const r = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: history })
+    });
+    const data = await r.json();
+    typing.classList.remove('typing');
+    if (!r.ok) throw new Error(data.detail || ('HTTP ' + r.status));
+    typing.textContent = data.reply;
+    history.push({ role: 'assistant', content: data.reply });
+    statusEl.innerHTML = 'Last reply via <span class="ok">' + data.source + ' (' + data.model + ')</span>';
+  } catch (e) {
+    typing.classList.remove('typing');
+    typing.textContent = 'Something went wrong reaching the models (' + e.message + '). Try again in a bit — the fort is still standing.';
+  } finally {
+    sendBtn.disabled = false;
+    inputEl.focus();
+  }
+}
+sendBtn.addEventListener('click', send);
+inputEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
+inputEl.focus();
+</script>
+</body>
+</html>
